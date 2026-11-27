@@ -1,0 +1,24 @@
+expense-tracker/
+├── main.py                        # Entry point: python main.py <file> --report <type>
+├── expense_tracker/               # Application package (code directory)
+│   ├── cli.py                     # Argument parsing, orchestration, exit codes
+│   ├── domain/
+│   │   ├── models.py              # Transaction (frozen dataclass, Decimal amounts)
+│   │   └── exceptions.py          # DataLoadError, ValidationError, InvalidReportTypeError, EmptyDatasetError
+│   ├── data/
+│   │   └── transaction_loader.py  # TransactionLoader interface, CSVTransactionLoader
+│   ├── reports/
+│   │   ├── report_mode.py         # ReportMode interface and the three report strategies
+│   │   └── report_factory.py      # Report name -> strategy; registration of new reports
+│   └── presentation/
+│       └── formatters.py          # Currency, table and separator formatting
+├── tests/                         # Unit tests, one file per component, written with the plan
+│   ├── fixtures/                  # Small CSV files for the loader tests
+│   ├── test_models.py
+│   ├── test_csv_loader.py
+│   ├── test_report_modes.py
+│   ├── test_report_factory.py
+│   └── test_cli.py
+├── examples/
+│   └── sample_expenses.csv        # Sample data to run the CLI against
+└── docs/                          # Implementation guide and project structure notes

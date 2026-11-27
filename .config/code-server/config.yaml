@@ -1,0 +1,4 @@
+bind-addr: 127.0.0.1:8080
+auth: password
+password: 3d8fee70cc4c6c21801e05ea
+cert: false
