@@ -1,6 +1,6 @@
 # The Flashcard Quizzer: AI-Assisted Development Project Report
 
-**Student Name:** AI Collaboration Team  
+**Student Name:** charish  
 **Project Title:** Flashcard Quizzer CLI Application  
 **Date:** November 27, 2026
 
