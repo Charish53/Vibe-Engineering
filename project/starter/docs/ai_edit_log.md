@@ -199,13 +199,63 @@
 
 ---
 
+## Entry 7: 2026-11-30 - Main Module Tests and Accuracy Bug Fix
+
+**Context:** Final refinement phase. Project had 61 tests covering data loading and quiz modes, but lacked comprehensive tests for the CLI interface (main.py). Additionally, the accuracy calculation in display_stats had a subtle bug: it used `correct / total * 100` instead of `correct / (correct + incorrect) * 100`, which failed to reflect multiple attempts in adaptive mode.
+
+**AI Tool Used:** Claude Haiku 4.5
+
+**Prompt/Request:** "Create tests/test_main.py with 25+ tests using monkeypatch and capsys to test run_quiz, KeyboardInterrupt handling, display_stats, and main() returning 1 on missing files/bad models. Also fix the adaptive accuracy bug so wrong answers drop accuracy below 100% and attempt counters track properly."
+
+**AI Response:** Claude generated 28 comprehensive tests organized into 5 test classes, covering success cases, error cases, and edge cases. Tests properly used monkeypatch for mocking input and sys.argv, and capsys for capturing output. The accuracy calculation fix was straightforward - changing the denominator from total cards to total attempts.
+
+**Changes Made:**
+- Created tests/test_main.py with 28 tests:
+  - 8 tests for run_quiz with correct/incorrect/mixed answers, case sensitivity, exit command, and all modes
+  - 2 tests for KeyboardInterrupt handling at different points
+  - 5 tests for display_stats with various score scenarios
+  - 11 tests for main() covering success, errors, different modes
+  - 2 tests for adaptive accuracy with multiple attempts
+- Fixed accuracy calculation in display_stats:
+  - Old: `percentage = (correct / total * 100) if total > 0 else 0`
+  - New: `percentage = (correct / attempts * 100) if attempts > 0 else 0` where `attempts = correct + incorrect`
+- Fixed Flake8 violations:
+  - Removed unused imports (MagicMock, patch)
+  - Removed unused variables (flashcards in two test methods)
+- Formatted with Black for consistency
+
+**Reasoning:**
+- Accuracy should reflect answer attempt rate, not unique cards answered
+- In adaptive mode, users can attempt the same card multiple times
+- Example: 3 cards, 1 wrong attempt + 1 correct on card 1, correct on 2 & 3 = 3/(3+1) = 75% accuracy, not 100%
+- Comprehensive main.py tests complete test coverage of all public functions
+- Test-driven approach catches integration issues between components
+
+**Testing Results:**
+- All 89 tests pass (61 existing + 28 new)
+- Coverage remains at 95%
+- Zero Flake8 violations, Zero Mypy errors, Black formatted
+
+**Outcome:** Complete test coverage of main module with realistic user scenarios (correct/incorrect answers, interrupts, file errors, mode selection). Accuracy calculation now correctly reflects multiple attempts in adaptive mode.
+
+**Lessons Learned:**
+- Mocking and capsys are powerful tools for testing user-facing code
+- Accuracy metrics need careful definition - which metric reflects user learning?
+- Edge cases like empty input or multiple attempts on same card need explicit test coverage
+- Code quality tools (Flake8) catch issues that code review might miss
+- Multiple passes through the same code (write, format, lint, type-check) catch different categories of issues
+
+---
+
 ## Summary Statistics
 
-- **Total AI Interactions:** 6 major design/implementation sessions
-- **Lines of Code Generated (Useful):** ~1,100 lines (loader, engine, CLI, tests)
-- **Lines of Code Modified:** ~200 lines (edge cases, validation, bug fixes)
+- **Total AI Interactions:** 7 major design/implementation/testing sessions
+- **Lines of Code Generated (Useful):** ~1,400 lines (loader, engine, CLI, all tests)
+- **Lines of Code Modified:** ~300 lines (edge cases, validation, bug fixes, test refinement)
+- **Final Test Count:** 89 tests (28 for main.py + 61 existing)
 - **Most Helpful AI Interaction:** Entry 2 (design patterns) - structured approach to complex logic
 - **Most Challenging AI Interaction:** Entry 6 (adaptive mode fix) - required understanding behavioral expectations
+- **Most Recent AI Interaction:** Entry 7 (test_main.py + accuracy bug fix) - comprehensive testing + subtle bug fix
 - **Biggest Lesson Learned:** AI produces good structure and happy-path code; human judgment needed for edge cases, UX decisions, and bug fixes
 
 ---

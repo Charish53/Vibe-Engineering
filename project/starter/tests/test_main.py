@@ -4,7 +4,6 @@ import json
 import tempfile
 from pathlib import Path
 from typing import Generator
-from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -51,7 +50,9 @@ def malformed_json_file() -> Generator[str, None, None]:
 class TestRunQuizBasic:
     """Test run_quiz function with basic scenarios."""
 
-    def test_run_quiz_all_correct_answers(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_run_quiz_all_correct_answers(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test run_quiz with all correct answers."""
         flashcards = load_flashcards(test_deck)
         answers = ["4", "Paris", "5"]
@@ -69,7 +70,9 @@ class TestRunQuizBasic:
         assert "✓ Correct!" in captured.out
         assert "Quiz Complete!" in captured.out
 
-    def test_run_quiz_all_incorrect_answers(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_run_quiz_all_incorrect_answers(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test run_quiz with all incorrect answers."""
         flashcards = load_flashcards(test_deck)
         answers = ["wrong1", "wrong2", "wrong3"]
@@ -104,7 +107,9 @@ class TestRunQuizBasic:
         assert "✓ Correct!" in captured.out
         assert "✗ Incorrect" in captured.out
 
-    def test_run_quiz_case_insensitive(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_run_quiz_case_insensitive(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test run_quiz handles case-insensitive answers."""
         flashcards = load_flashcards(test_deck)
         answers = ["4", "paris", "5"]
@@ -164,7 +169,9 @@ class TestRunQuizBasic:
         stats = run_quiz("random", flashcards)
 
         assert stats["total"] == 3
-        assert stats["incorrect"] == 3  # All will be incorrect since we give the same answer
+        assert (
+            stats["incorrect"] == 3
+        )  # All will be incorrect since we give the same answer
         assert stats["correct"] == 0
 
     def test_run_quiz_adaptive_mode(self, test_deck: str, monkeypatch) -> None:
@@ -188,7 +195,9 @@ class TestRunQuizBasic:
 class TestRunQuizKeyboardInterrupt:
     """Test run_quiz handles KeyboardInterrupt."""
 
-    def test_run_quiz_keyboard_interrupt(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_run_quiz_keyboard_interrupt(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test run_quiz handles KeyboardInterrupt gracefully."""
         flashcards = load_flashcards(test_deck)
         call_count = [0]
@@ -209,7 +218,9 @@ class TestRunQuizKeyboardInterrupt:
         captured = capsys.readouterr()
         assert "Quiz interrupted" in captured.out
 
-    def test_run_quiz_keyboard_interrupt_on_first_card(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_run_quiz_keyboard_interrupt_on_first_card(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test KeyboardInterrupt on the first card."""
         flashcards = load_flashcards(test_deck)
 
@@ -293,14 +304,11 @@ class TestMain:
 
     def test_main_success_with_stats(self, test_deck: str, monkeypatch, capsys) -> None:
         """Test main() with valid file and stats flag."""
-        flashcards = load_flashcards(test_deck)
         answers = ["4", "Paris", "5"]
         answer_iter = iter(answers)
 
         monkeypatch.setattr("builtins.input", lambda _: next(answer_iter))
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", test_deck, "--stats"]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", test_deck, "--stats"])
 
         result = main()
 
@@ -310,16 +318,15 @@ class TestMain:
         assert "Quiz Statistics" in captured.out
         assert "Accuracy: 100.0%" in captured.out
 
-    def test_main_success_without_stats(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_main_success_without_stats(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test main() without stats flag."""
-        flashcards = load_flashcards(test_deck)
         answers = ["4", "Paris", "5"]
         answer_iter = iter(answers)
 
         monkeypatch.setattr("builtins.input", lambda _: next(answer_iter))
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", test_deck]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", test_deck])
 
         result = main()
 
@@ -330,9 +337,7 @@ class TestMain:
 
     def test_main_missing_file(self, missing_file: str, monkeypatch, capsys) -> None:
         """Test main() returns 1 when file is missing."""
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", missing_file]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", missing_file])
 
         result = main()
 
@@ -341,11 +346,11 @@ class TestMain:
         captured = capsys.readouterr()
         assert "Error:" in captured.out
 
-    def test_main_malformed_json(self, malformed_json_file: str, monkeypatch, capsys) -> None:
+    def test_main_malformed_json(
+        self, malformed_json_file: str, monkeypatch, capsys
+    ) -> None:
         """Test main() returns 1 when JSON is malformed."""
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", malformed_json_file]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", malformed_json_file])
 
         result = main()
 
@@ -388,9 +393,7 @@ class TestMain:
         answer_iter = iter(answers)
 
         monkeypatch.setattr("builtins.input", lambda _: next(answer_iter))
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", test_deck, "-m", "random"]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", test_deck, "-m", "random"])
 
         result = main()
 
@@ -402,9 +405,7 @@ class TestMain:
         answer_iter = iter(answers)
 
         monkeypatch.setattr("builtins.input", lambda _: next(answer_iter))
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", test_deck, "-m", "adaptive"]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", test_deck, "-m", "adaptive"])
 
         result = main()
 
@@ -418,15 +419,16 @@ class TestMain:
 
         assert result == 1
 
-    def test_main_keyboard_interrupt_during_quiz(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_main_keyboard_interrupt_during_quiz(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test main() handles KeyboardInterrupt during quiz."""
+
         def input_with_interrupt(_):
             raise KeyboardInterrupt()
 
         monkeypatch.setattr("builtins.input", input_with_interrupt)
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", test_deck, "--stats"]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", test_deck, "--stats"])
 
         result = main()
 
@@ -435,15 +437,15 @@ class TestMain:
         captured = capsys.readouterr()
         assert "Quiz interrupted" in captured.out
 
-    def test_main_all_incorrect_with_stats(self, test_deck: str, monkeypatch, capsys) -> None:
+    def test_main_all_incorrect_with_stats(
+        self, test_deck: str, monkeypatch, capsys
+    ) -> None:
         """Test main() displays stats for all incorrect answers."""
         answers = ["wrong1", "wrong2", "wrong3"]
         answer_iter = iter(answers)
 
         monkeypatch.setattr("builtins.input", lambda _: next(answer_iter))
-        monkeypatch.setattr(
-            "sys.argv", ["main.py", "-f", test_deck, "--stats"]
-        )
+        monkeypatch.setattr("sys.argv", ["main.py", "-f", test_deck, "--stats"])
 
         result = main()
 
@@ -494,7 +496,9 @@ class TestAdaptiveAccuracy:
         finally:
             Path(temp_path).unlink()
 
-    def test_adaptive_accuracy_multiple_wrong_attempts(self, monkeypatch, capsys) -> None:
+    def test_adaptive_accuracy_multiple_wrong_attempts(
+        self, monkeypatch, capsys
+    ) -> None:
         """Test adaptive mode accuracy with multiple attempts on same card."""
         cards = [
             {"front": "Q1", "back": "A1"},

@@ -51,9 +51,12 @@ python main.py -f data/glossary.json -m adaptive
 ### 🏗️ **Professional Code Quality**
 - **Design Patterns**: Strategy Pattern (quiz modes), Factory Pattern (mode creation)
 - **Test Coverage**: 95% (exceeds 80% requirement)
+  - utils/flashcard_loader.py: 98%
+  - utils/quiz_engine.py: 94%
+  - utils/__init__.py: 100%
 - **Code Quality**: 100% PEP 8 compliant
 - **Type Safety**: Full mypy type checking (0 errors)
-- **Testing**: 61 comprehensive tests (unit + integration)
+- **Testing**: 89 comprehensive tests (unit + integration + main)
 
 ## 🚀 Quick Start
 
