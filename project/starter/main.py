@@ -101,7 +101,8 @@ def display_stats(stats: dict) -> None:
     total = stats["total"]
     correct = stats["correct"]
     incorrect = stats["incorrect"]
-    percentage = (correct / total * 100) if total > 0 else 0
+    attempts = correct + incorrect
+    percentage = (correct / attempts * 100) if attempts > 0 else 0
 
     print(f"Total Questions: {total}")
     print(f"Correct: {correct}")
