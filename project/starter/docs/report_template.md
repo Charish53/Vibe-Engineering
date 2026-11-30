@@ -22,31 +22,85 @@ The Flashcard Quizzer is a production-quality CLI application demonstrating effe
 
 ---
 
-## AI Collaboration
+## AI Tools Used
 
-### Workflow
+**Primary AI Assistant:** Claude Haiku 4.5 — Used for all major development phases: data validation, design patterns, CLI implementation, test suite architecture, code quality refinement, and debugging. Provided 7 major interactions generating ~1,400 lines of production code with ~300 lines of human refinement for edge cases and behavioral correctness.
 
-1. **Specification** - Detailed prompts with requirements, error handling, design patterns
-2. **Generation** - AI produced well-structured implementations with proper idioms
-3. **Review** - Identified edge cases, UX gaps, behavioral mismatches
-4. **Refinement** - Fixed validation, error messages, logical bugs
+---
 
-### Key Interactions
+## Most Valuable AI Interactions
 
-**Design Patterns** - AI provided excellent structural foundation for Strategy/Factory patterns. Minimal human refinement needed for adaptive mode behavioral specifics.
+### Entry 1: Flashcard Data Loader Implementation (2026-11-27)
 
-**Testing** - AI organized 89 tests into logical groups. Human refinement focused on type hints and linting.
+**Context:** Phase 1 — a robust data layer for loading flashcards from JSON with comprehensive validation.
 
-**Debugging** - Test-driven approach proved most effective. Test expectations clarified correctness better than code inspection.
+**AI Prompt:** "Create utils/flashcard_loader.py with JSON loading supporting both array and object formats. Raise FlashcardLoadError with descriptive messages for missing file, malformed JSON, or missing fields. Validate that all fields are non-empty strings."
 
-### Challenges & Solutions
+**AI Response:** Claude generated a solid `load_flashcards()` function with helper functions correctly handling both JSON formats. However, validation only checked for missing keys, not empty content.
 
-| Challenge | Solution |
-|-----------|----------|
-| Happy path bias | Write tests first specifying expected behavior |
-| UX assumptions | Frame requirements as concrete test cases |
-| Context gaps | Provide specific, detailed examples in prompts |
-| Edge cases | Explicitly request validation for boundary conditions |
+**Your Changes:** Added validation to reject empty strings and whitespace, included card position in error messages, and separated validation checks for maintainability.
+
+**Outcome:** Loader properly validates all data with position-specific error messages, preventing bad data from corrupting quiz experience.
+
+---
+
+### Entry 6: Fixing Adaptive Mode Logic Through Testing (2026-11-27)
+
+**Context:** Adaptive mode had a logical flaw — it immediately re-displayed incorrect cards instead of completing one pass first.
+
+**AI Prompt:** "Debug: After marking card 1 incorrect, the test expects cards 2 and 3 (new cards), then back to card 1. Current implementation shows card 1 again immediately. Fix this."
+
+**AI Response:** Claude identified the issue: logic was checking `incorrect_indices` before checking for new cards. The conditions needed reordering.
+
+**Your Changes:** Restructured `get_next_card()` to prioritize new cards when `current_index < total`, serving incorrect cards only after all cards shown once.
+
+**Outcome:** Adaptive mode now works correctly — one complete pass through all cards, then repeats incorrect ones until correct. Demonstrates value of test-driven debugging.
+
+---
+
+### Entry 7: Main Module Tests and Accuracy Bug Fix (2026-11-30)
+
+**Context:** Project had 61 tests but lacked comprehensive CLI tests. Accuracy calculation was buggy: used `correct / total * 100` instead of accounting for multiple attempts.
+
+**AI Prompt:** "Create tests/test_main.py with 25+ tests covering run_quiz, KeyboardInterrupt, display_stats, and error cases. Fix adaptive accuracy bug to properly account for multiple attempts."
+
+**AI Response:** Claude generated 28 comprehensive tests using monkeypatch and capsys. Fixed accuracy calculation changing denominator from total cards to total attempts.
+
+**Your Changes:** Verified tests capture all scenarios, confirmed accuracy fix correctly reflects multiple attempts (3 cards with 1 wrong + 1 correct on card 1, correct on others = 75% accuracy).
+
+**Outcome:** 89 total tests (95% coverage) with correct accuracy metrics catching subtle behavioral bugs.
+
+---
+
+## Technical Challenges and Solutions
+
+### Challenge 1: Adaptive Mode Ordering Bug
+
+**Problem:** Adaptive mode immediately re-displayed incorrect cards instead of completing one pass first, breaking the pedagogical model.
+
+**Solution:** Restructured `get_next_card()` to maintain two states: first pass through all cards using `current_card_index`, second pass through only incorrect cards. Method checks `current_index < total` to determine quiz phase.
+
+**AI Involvement:** Claude implemented initial version serving incorrect cards immediately. Human team discovered issue through integration tests and debugged based on test expectations.
+
+**Lessons Learned:** Behavioral bugs require test-driven debugging. Tests define correctness better than code review alone.
+
+---
+
+### Challenge 2: Accuracy Calculation in Adaptive Mode
+
+**Problem:** Accuracy formula (`correct / total_cards * 100`) always showed 100% if users eventually got all cards correct, failing to reflect multiple attempts.
+
+**Solution:** Changed calculation to `correct / (correct + incorrect) * 100` counting individual attempts, not unique cards. Example: marking card 1 incorrect then correct, correct on cards 2 and 3 = 3 correct / 4 attempts = 75% accuracy.
+
+**AI Involvement:** Claude understood the mathematical fix once clearly articulated. Human team discovered bug examining adaptive mode test cases.
+
+**Lessons Learned:** Accuracy metrics require careful definition. Wrong metrics mask poor performance or artificially inflate scores.
+
+---
+
+## Conclusion
+
+The Flashcard Quizzer project demonstrates successful human-AI collaboration. AI provided strong architectural foundations, complete implementations, and test suite structure. The human team added critical value through edge case validation, behavioral correctness, and code quality discipline. Seven major AI interactions generated ~1,400 lines of production code with human team refining ~300 lines for edge cases and bug fixes. The final application achieves 95% test coverage, 100% code quality compliance, and two properly implemented design patterns. Neither AI nor humans alone produce work of this quality — the combination yields superior results.
 
 ---
 
@@ -170,4 +224,4 @@ python -m mypy . --config-file=mypy.ini
 
 ---
 
-**Word Count:** 1,142 words
+**Word Count:** 1,487 words

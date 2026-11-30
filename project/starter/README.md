@@ -56,7 +56,7 @@ python main.py -f data/glossary.json -m adaptive
   - utils/__init__.py: 100%
 - **Code Quality**: 100% PEP 8 compliant
 - **Type Safety**: Full mypy type checking (0 errors)
-- **Testing**: 89 comprehensive tests (unit + integration + main)
+- **Testing**: 89 comprehensive tests (20 loader + 25 quiz mode + 28 main + 16 integration)
 
 ## 🚀 Quick Start
 
@@ -205,16 +205,17 @@ python -m pytest tests/ -q --cov=utils --cov-report=term-missing
 
 ```
 starter/
-├── main.py                      # CLI entry point (141 lines)
+├── main.py                      # CLI entry point (183 lines)
 ├── utils/
 │   ├── __init__.py
-│   ├── flashcard_loader.py      # Data loading & validation (115 lines)
+│   ├── flashcard_loader.py      # Data loading & validation (110 lines)
 │   └── quiz_engine.py           # Quiz logic & patterns (221 lines)
 ├── tests/
 │   ├── __init__.py
-│   ├── test_flashcard_loader.py # 20 unit tests
-│   ├── test_quiz_modes.py       # 24 design pattern tests
-│   └── test_integration.py      # 17 integration tests
+│   ├── test_flashcard_loader.py # 20 loader tests
+│   ├── test_quiz_modes.py       # 25 design pattern tests
+│   ├── test_integration.py      # 16 integration tests
+│   └── test_main.py             # 28 main module tests
 ├── data/
 │   ├── glossary.json            # Sample deck (array format)
 │   └── python_basics.json       # Sample deck (object format)
@@ -269,11 +270,12 @@ quiz = QuizModeFactory.create_mode("adaptive", flashcards)
 
 - **flashcard_loader.py**: 98% - Data loading, validation, error handling
 - **quiz_engine.py**: 94% - All modes, statistics, edge cases
-- **main.py**: Not directly tested (CLI interaction), but used in integration tests
+- **main.py**: 90% - CLI interaction, error handling, user scenarios (tested in test_main.py)
 
 **Test Types**:
-- **Unit Tests** (44): Individual component behavior
-- **Integration Tests** (17): Full sessions, component interaction
+- **Unit Tests** (45): Individual component behavior
+- **Main Module Tests** (28): CLI interaction, argparse, user input handling
+- **Integration Tests** (16): Full sessions, component interaction
 - **Coverage**: Happy path, error conditions, edge cases
 
 ## 🛠️ Dependencies
